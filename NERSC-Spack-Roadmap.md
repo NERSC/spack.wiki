@@ -5,7 +5,7 @@ Implementation of these features would be very helpful for us in the near future
 2. Better error message output
     - Current error messages are cryptic
 3. Per machine compilers.yaml and packages.yaml support.
-    - Helps with our shared filesystem and multiple machine support.
+    - Helps with our shared filesystem and multiple machine support.  
     - Set up sensible defaults for users per machine.
 4. Decide on directory tree structure  
     - current  is: _ARCH/PACKAGE/VER/COMPNAME/COMPVER/HASH_
