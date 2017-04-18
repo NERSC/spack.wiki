@@ -19,7 +19,7 @@ Start preparation of training materials for NERSC consultants and users
     - Slides/Tutorial demos (Can use what LLNL already has)   
     - Set a separate event to advertise usage of Spack.
 
-Edison Upgrade (No hard timeline yet - After May is what we've been told).  
+Edison Upgrade (No concrete timeline yet - After May is what we've been told).  
     - Good testing ground for consultants to maintain their stack using Spack.
 
 Ask users to start using Spack for building their own software.  
