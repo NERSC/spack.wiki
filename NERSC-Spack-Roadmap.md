@@ -25,6 +25,11 @@ Edison Upgrade (No concrete timeline yet - After May is what we've been told).
 Ask users to start using Spack for building their own software.  
     - Consultants will provide recipe to user and ask for them to install with Spack.
 
+## Production
+Set up Continuous Integration System.  
+
+Nightly tests on Cori/Edison. (Cray supercomputers).
+
 
 
 
