@@ -16,7 +16,7 @@ Implementation of these features would be very helpful for us in the near future
 
 ## After Cray User Group (Mid/Late May)
 Start preparation of training materials for NERSC consultants and users  
-    - Slides/Tutorial demos (Can use what LLNL already has)
+    - Slides/Tutorial demos (Can use what LLNL already has)   
     - Set a separate event to advertise usage of Spack.
 
 Edison Upgrade (No hard timeline yet - After May is what we've been told).  
