@@ -65,3 +65,15 @@ spack install libelf~shared
 
 ## That's Pretty Much It!
 That's all there is to use Spack. No special setup is required. If however you are interested in customizing Spack then there are *.yaml files available to configure. For more information read: [Configuration Files in Spack](https://spack.readthedocs.io/en/latest/configuration.html)
+
+## Definitions
+`spec`:    A specialized syntax used to *specify* a package. Used on the command line and can be queried.  
+ 
+`virtual`: A package with many different implementations, e.g mpi is an virtual dependency and could represent mpich, 
+           mvapich, openmpi etc.  
+
+`concretization`: A fixed-point algorithm used to fully specify how a package will be installed. A spec is considered 
+                  concrete when all parameters of a package are specified. In other words a software stack of packages is unique with a unique compiler, dependencies and variants.  
+
+`package file`: A package file is the template recipe used by Spack to encapsulate all the different ways a package can be 
+                installed
