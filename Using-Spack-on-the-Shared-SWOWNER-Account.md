@@ -1,12 +1,34 @@
 ## Introduction
-We will use a single Spack instance on the shared swowner account, ``/global/homes/s/swowner/spack``. The spack command is in the default _PATH_ on the swowner account. Please do **not** update the ``/global/homes/s/swowner/spack`` directory without letting Mario and Zhengji know until we are all set. In addition, please do not modify any configuration files under the ``/global/homes/s/swowner/spack/etc`` directory, instead put all your configuration files to your sub home directory (``/global/homes/s/swowner/<YourUsername>/.spack``).
+NERSC consultants will have access to a pseudo-user by the name of swowner. The purpose of swowner is to install packages under /global/common/sw/ or other areas where software is installed under admin permissions. To login as the swowner use the following command:  
 
-Our software installations for all systems will be under the /global/common/sw directory.
-We will ask CSG to maintain a link from ``/sw`` -> ``/global/common/sw`` for all machines later for convenience.
- 
-Note, since all staff (UEG, APG, DAS) share the swowner account, it is important to follow the instructions below EXACTLY, so that we do not interfere with other people’s software build processes. 
+```bash  
+# Be sure to have your cryptocard
+$ usgrsu swowner
+```
+Then if you do not have spack installed fork the repo from the NERSC github:  
 
-Before setting up your Spack environment on the swowner account, make sure that you have a github account that can access the https://github.com/NERSC/spack-packages.git.
+```bash
+$ git clone https://github.com/NERSC/spack.git
+```
+## Spack Packages  
+Hopefully your package is popular enough to already have a `package.py` already written. If you're not sure whether your package is already in the Spack repo then do:   
+```bash
+$ spack list
+```
+Spack has about > 1400 packages available (as of 6/12). Let's assume that you are lucky and your package is available, we'll go through the basics of package writing in a different section but just be aware that package file writing can get pretty complicated if your package's install is complicated. Like all things software, you're better off avoiding package file development and let someone else do it but sometimes you'll be that someone else.
+
+## Installing Your Package
+Let's assume that George is trying to install `gromacs` for each of the programming environments.
+  
+``$george: spack install gromacs``
+
+George could have specified the compiler, but Spack is able to choose some defaults. Spack's default compiler of choice is the GNU compilers but this can be changed under the `packages.yaml` configuration file (More on this later).  
+
+Once this command is generated Spack will then download and install each package that your package depends on. In other words, Spack will install all the dependencies of gromacs as well as the dependencies of those dependencies.
+
+
+
+
 
 ## Steps to use Spack on SWOWNER
 First time setup:
