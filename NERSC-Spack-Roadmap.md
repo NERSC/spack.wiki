@@ -9,13 +9,15 @@ Implementation of these features would be very helpful for us in the near future
     - Set up sensible defaults for users per machine.
 4. Decide on directory tree structure  
     - current  is: _ARCH/PACKAGE/VER/COMPNAME/COMPVER/HASH_
+    - Update: Decided to just use ${PLATFORM}/${OS}/${TARGET}/${PACKAGE}/${VERSION}/${COMPILERNAME}/${COMPILERVERSION}/${HASH:7}
 5. Improvement of documentation 
     - Some UML diagrams would be helpful to trace path of package building.
 6. Modulefiles
     - Better integration with Programming Environment.
 
-## After Cray User Group (Mid/Late May)
-Start preparation of training materials for NERSC consultants and users  
+## After Cray User Group (Late June/Early July)
+Start preparation of training materials for NERSC consultants and users 
+    - Spack documentation
     - Slides/Tutorial demos (Can use what LLNL already has)   
     - Set a separate event to advertise usage of Spack.
 
@@ -27,8 +29,7 @@ Ask users to start using Spack for building their own software.
 
 ## Production
 Set up Continuous Integration System.  
-
-Nightly tests on Cori/Edison. (Cray supercomputers).
+Nightly tests on Cori/Edison. (Cron job)
 
 
 
