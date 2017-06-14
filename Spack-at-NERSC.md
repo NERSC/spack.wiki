@@ -15,7 +15,16 @@ $ spack list
 Spack has about > 1400 packages available (as of 6/12). Let's assume that you are lucky and your package is available, we'll go through the basics of package writing in a different section but just be aware that package file writing can get pretty complicated if your package's install is complicated. Like all things software, you're better off avoiding package file development and let someone else do it but sometimes you'll be that someone else.
 
 ## Detecting Compilers on Your System
-Spack has the ability to automagically detect the compilers present on your system
+Spack has the ability to automagically detect the compilers present on your system. It does this via modules on our Cray system and then points them to the Cray compiler wrappers so you don't have to worry about bypassing them. To find all the compilers present on your system run:  
+
+``$swowner: spack compiler find``  
+
+With no arguments and it will detect both the front-end and back-end compilers for you. To confirm this run:  
+
+``$swowner: spack compilers``  
+
+which will then produce this output:
+
 
 ## Installing Your Package
 Let's assume that Alyssa P. Hacker is trying to install `gromacs` for each of the programming environments. She will first login as swowner
