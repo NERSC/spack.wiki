@@ -87,42 +87,22 @@ done
 She then takes a sip of her coffee, answers e-mails/tickets and then waits for the install to complete. 
 
 ## Building for Other Platforms
-At NERSC, software is maintained for all systems. Currently NERSC maintains software on Cori (Cray-XC40), Edison (Cray-XC30), Genepool (debian6 -> sles12), PDSF (sles11??). Systems at NERSC have a shared home directory which means that only one instance of Spack needs to exist. However, since Spack is smart enough to avoid interfering with other builds, consultants can feel free to have their own install of Spack available on their home directory. To build for a specific platform just ssh into that platform and begin using Spack. 
-
-
-
-
-
-
-
-## Steps to use Spack on SWOWNER
-First time setup:
-1) Login to Edison or Cori, then
-1) usgrsu swowner
-2) setup_spack.sh
-3) exit
-                               	
-Once the initial Spack setup is done, do
-1) usgrsu swowner
-2) cd
-3) cd spack-packages ; git pull    # make sure you have everyone’s latest changes
-4) Then use spack to work on your own software packages 
-5) if the <PackageName>.py is ready to share with other people, please upload it to the NERSC spack-packages repo.
-
+At NERSC, software is maintained for all systems. Currently NERSC maintains software on Cori (Cray-XC40), Edison (Cray-XC30), Genepool (debian6 -> sles12), PDSF (sles11). Systems at NERSC have a shared home directory which means that only one instance of Spack needs to exist. However, since Spack is smart enough to avoid interfering with other builds, consultants can feel free to have their own install of Spack available on their home directory. To build for a specific platform just ssh into that platform and begin using Spack. 
+                             
 ### setup-spack.sh
 The setup_spack.sh does the following three things:
 Creates a subdirectory on the swowner’s home directory with your own username, and set it to your new HOME for Spack to read configuration files from, then put the following config.yaml file in the new ``$HOME/.spack directory``:
 
     swowner@cori02:~/.spack> cat config.yaml  
 
- 
     config:
-         install_path_scheme: "${ARCHITECTURE}/${PACKAGE}/${VERSION}/${COMPILERNAME}/${COMPILERVER}/${HASH:7}"
+         install_path_scheme: 
+                 "${PLATFORM}/${OS}/${TARGET}/${PACKAGE}/${VERSION}/${COMPILERNAME}/${COMPILERVER}/${HASH:7}"
          install_tree: /global/common/sw
          build_stage:
              - /scratch2/scratchdirs/swowner/$SUSER/swbuild   #SUSER is your username
  
-which makes the installations go to the`` /global/common/sw`` instead of the default location (``/global/homes/s/swowner/spack/opt/spack/<os-target>``) . Please follow the directory structure as indicated in this config.yaml file for all your production builds, for instance, zlib built with a gnu compiler would be installed in the directory like the following:
+which makes the installations go to the ``/global/common/sw`` instead of the default location (``/global/homes/s/swowner/spack/opt/spack/<os-target>``) . Please follow the directory structure as indicated in this config.yaml file for all your production builds, for instance, zlib built with a gnu compiler would be installed in the directory like the following:
 
     /global/common/sw/zlib/1.2.11/gcc/6.4.1/abdsdjf/
 
@@ -146,38 +126,49 @@ These two files are sourced automatically when you do usgrsu swowner account.
                                       
 | Installation Directory | System*  |   
 | ---------------------- | -------- |  
-| /global/common/sw/cray-cnl5-ivybridge | Edison |
-| /global/common/sw/cray-cnl6-ivybridge | Edison (for CLE6) |
-| /global/common/sw/cray-cnl6-haswell   | Cori Haswell |
-| /global/common/sw/cray-cnl6-mic_knl   | Cori KNL |
-| /global/common/sw/linux-debian6-x86_64 | Genepool |
-| /global/common/sw/linux-scientific6-x86_64 | PDSF | 
+| /global/common/sw/cray/cnl5/ivybridge | Edison |
+| /global/common/sw/cray/cnl6/ivybridge | Edison (for CLE6) |
+| /global/common/sw/cray/cnl6/haswell   | Cori Haswell |
+| /global/common/sw/cray/cnl6/mic_knl   | Cori KNL |
+| /global/common/sw/linux/debian6/x86_64 | Genepool |
+| /global/common/sw/linux/scientific6/x86_64 | PDSF | 
 
-**Please put the modulefiles to ``/global/common/sw/<os-target>/modulefiles``**
+**Please put the modulefiles to ``/global/common/sw/<platform>/<os>/<target>/modulefiles``**
 We will add this module path on each system when we are ready, until then please make modulefiles also available on the ``/usr/common/software/modulefiles`` directory (as you would do currently).
 
 ## How to Build Packages for Each System  
 ### To compile on Edison (for CLE 5, the current CLE version):
-1)Use ``–host=x86_64`` as a configure option (so to skip compiler checks) to cross compile for Edison compute nodes. (for intel compiler)
+1)Use ``–host=x86_64`` as a **configure option** (so to skip compiler checks) to cross compile for Edison compute nodes. (for **intel compiler**)
+
 2)If the package does not provide the ``–host`` configure option, please compile on a compute node
  
 ### To compile for Edison CLE6 now: We can compile from a Cori login node before Edison CLE 6 upgrade
+```sh
     module swap craype-haswell craype-ivybridge
     spack install  <PackageName> target=ivybridge
+```
 
 ### To compile for Cori Haswell:
-    spack install <PackageName>
+```sh
+    spack install <PackageName> # haswell is default target
+```
 
 ### To compile for Cori KNL:
+```sh
     spack install <PackageName> target=mic_knl
+```
 
 In addition need to use ``--host=x86_64`` option or compile on KNL nodes to work around the cross compilation issue (the same issue as on Edison. Currently to compile on KNL nodes, you need to do the following before compiling:
 
+```sh
     module unload udreg dmapp
     module use ~swowner/private-modules/modulefiles
     module load udreg dmapp static_libs
+```
  
  
  
-### To compile on PDSF and Genepool: 
+### To compile on PDSF and Genepool:
+```sh 
     spack install <PackageName>
+```
