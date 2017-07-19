@@ -46,3 +46,5 @@ Lots of packages have ``--enable-shared`` hardcoded into the package.py file. Th
   Example:  
   ``` spack install hdf5+mpi^ /asdf ```  
   Where ``/asdf`` is the hash for ``cray-mpich`` or some external dependency.  
+
+Before installing the production software with swowner, perhaps consider having your own instance (forked from the Spack repository) and then testing some builds. Once you think you have the packages sorted, create a PR for it to nersc-spack to have it merged into the main branch. Install the package for production.
