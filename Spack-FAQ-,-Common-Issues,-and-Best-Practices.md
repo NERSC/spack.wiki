@@ -21,7 +21,8 @@ def configure_args(self):
 
 
 
-# Common Issues
+# Common Issues 
+Lots of packages have ``--enable-shared`` hardcoded into the package.py file. This will probably cause some headaches and slow downs. Unfortunately, it is up to us to provide the variant to the package. It is a massive short term loss but a long term gain. 
 
 # Best Practices
 
