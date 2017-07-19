@@ -31,8 +31,17 @@ def configure_args(self):
 - Enable shell support to be able to easily use some of Spack's commands like  
   ```spack cd [package spec]```  
 
+- You never have to use explicit paths with Spack. Here are some of the other cool things you can do with ``spack cd``  
+  - ``spack cd -m`` spack python module directory
+  - ``spack cd -r`` spack install root
+  - ``spack cd -i`` spack install prefix
+  - ``spack cd -p`` spack package.py location
+  - ``spack cd -P`` top level packages directory
+  - ``spack cd -s`` stage directory
+  - ``spack cd -b`` build directory  
+
 - Large installations are going to be difficult. The best thing to do is to use the hashes for dependencies as 
   much as possible.  
   Example:  
   ``` spack install hdf5+mpi^ /asdf ```  
-  Where ``/asdf`` is the hash for ``cray-mpich`` or some external dependency.
+  Where ``/asdf`` is the hash for ``cray-mpich`` or some external dependency.  
