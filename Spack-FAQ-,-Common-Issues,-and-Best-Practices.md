@@ -1,5 +1,38 @@
 # FAQ
+**Q.** I used ``spack cd [package_spec]`` but it's telling me that I need to stage my package. I'm pretty sure it was already downloaded and staged.  
+**A.** There's a good chance that you might need to provide a more constrained spec. Any spec that you use without any constraints (i.e no compiler defined or architecture) will be concretized using defaults. These may not match the package you are currently building so Spack will not be able to find them.  
+
+**Q.** I'm getting a ``attempted static link of dynamic object error`` for one of my builds.  
+**A.** We currently have the default for packages to disable shared libraries, however some packages will have this hardcoded into the package file. To fix this add a ``shared`` variant to the package like so:  
+```python
+variant("shared", default=True, description="Enable shared libs")
+```  
+
+and don't forget to also add the appropriate configure or cmake arguments:  
+```python
+def configure_args(self):
+   if "+shared" in self.spec:
+       return ["--enable-shared"]
+   return ["--disable-shared"]
+```
+
+**Q.** My build failed, is there a log that I can check?  
+**A.** Spack provides logs for failed builds in the stage directory. You can easily access this using ``spack cd [package_spec]``. The two logs are called spack-build.out and spack-build.env which will store the build output and the build environment. Additionally, logs for successful build are kept in the ``.spack`` hidden folder located in the install path.  
+
+
 
 # Common Issues
 
 # Best Practices
+
+- Document your spec and steps taken for installation. These could include some changes to configuration files. 
+  Save the spec in the software owner file so that future users can simply copy and paste.  
+
+- Enable shell support to be able to easily use some of Spack's commands like  
+  ```spack cd [package spec]```  
+
+- Large installations are going to be difficult. The best thing to do is to use the hashes for dependencies as 
+  much as possible.  
+  Example:  
+  ``` spack install hdf5+mpi^ /asdf ```  
+  Where ``/asdf`` is the hash for ``cray-mpich`` or some external dependency.
