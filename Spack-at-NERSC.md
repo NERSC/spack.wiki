@@ -1,11 +1,19 @@
 ## Introduction
 NERSC consultants will have access to a pseudo-user by the name of swowner. The purpose of swowner is to install packages under /global/common/sw/ or other areas where software is installed under admin permissions. This guide will highlight some of the features available in Spack and also run you through an example workflow. The goal of this guide is to help consultants develop some kind of workflow as well as become a reference guide to users.
 
+# git clone method of installing spack
 To begin using this guide make sure Spack is installed (aka cloned) into your home directory. Installation is as easy as: 
 
 ```bash
 $ git clone https://github.com/NERSC/spack.git
 ```  
+
+# using spack_setup.sh
+We have provided a spack_setup.sh script for consultants to use. This will create a directory with your user name and make $HOME point to that directory. It will also do a git sparse-checkout of the package repo. 
+
+```bash
+$ sh spack_setup.sh
+```
 
 ## Spack Packages  
 Hopefully your package is popular enough to already have a `package.py` already written. If you're not sure whether your package is already in the Spack repo then do:   
@@ -26,7 +34,7 @@ With no arguments and it will detect both the front-end and back-end compilers f
 which will then produce this output:
 
 
-## Installing Your Package
+## Installing Your Package (A workflow example)
 Let's assume that Alyssa P. Hacker is trying to install `gromacs` for each of the programming environments. She will first login as swowner
   
 ``$aphacker: usgrsu swowner``  
@@ -39,8 +47,10 @@ This will enable shell support from Spack that allows for shell commands through
 
 She is now logged in as the swowner account and invoke the Spack command to install `gromacs`.  
 
-``$swowner: spack install gromacs``  
+``$swowner: spack install gromacs target=ivybridge``  
  
+**NOTE: This example is for the Edison upgrade. We cross compile to ivybridge to target for Edison**
+
 Alyssa could have specified the compiler, but Spack is able to choose some defaults. Spack's default compiler of choice is the GNU compilers but this can be changed under the `packages.yaml` configuration file (More on this later).  
 
 Once this command is generated Spack will then download and install each package that your package depends on. In other words, Spack will install all the dependencies of gromacs as well as the dependencies of those dependencies. 
@@ -52,15 +62,15 @@ Spack will notify once the package has been installed. You can check this by run
 which will produce this output:  
 ```bash  
 ==> 8 installed packages.                                                                                                               │
--- cray-cnl6-haswell / gcc@6.3.0 --------------------------------                                                                       │
-    cmake@3.8.1        /global/common/sw/cray/cnl6/haswell/cmake/3.8.1/gcc/6.3.0/tft5myv                         │
-    fftw@3.3.6.1       /opt/cray/pe/fftw/3.3.6.1/haswell                                                                                │
-    gromacs@2016.3     /global/common/sw/cray/cnl6/haswell/gromacs/2016.3/gcc/6.3.0/nygucva                      │
+-- cray-cnl6-ivybridge / gcc@6.3.0 --------------------------------                                                                       │
+    cmake@3.8.1        /global/common/sw/cray/cnl6/ivybridge/cmake/3.8.1/gcc/6.3.0/tft5myv                         │
+    fftw@3.3.6.1       /opt/cray/pe/fftw/3.3.6.1/ivybridge                                                                                │
+    gromacs@2016.3     /global/common/sw/cray/cnl6/ivybridge/gromacs/2016.3/gcc/6.3.0/nygucva                      │
     mpich@7.4.4        /opt/cray/pe/mpt/7.4.4/gni/mpich-gnu/5.1                                                                         │
-    ncurses@6.0        /global/common/sw/cray/cnl6/haswell/ncurses/6.0/gcc/6.3.0/g5ryw7v                         │
-    openssl@1.0.2k     /global/common/sw/cray/cnl6/haswell/openssl/1.0.2k/gcc/6.3.0/yvdij4x                      │
-    pkg-config@0.29.2  /global/common/sw/cray/cnl6/haswell/pkg-config/0.29.2/gcc/6.3.0/4mgeofl                   │
-    zlib@1.2.11        /global/common/sw/cray/cnl6/haswell/zlib/1.2.11/gcc/6.3.0/hmujgbu
+    ncurses@6.0        /global/common/sw/cray/cnl6/ivybridge/ncurses/6.0/gcc/6.3.0/g5ryw7v                         │
+    openssl@1.0.2k     /global/common/sw/cray/cnl6/ivybridge/openssl/1.0.2k/gcc/6.3.0/yvdij4x                      │
+    pkg-config@0.29.2  /global/common/sw/cray/cnl6/ivybridge/pkg-config/0.29.2/gcc/6.3.0/4mgeofl                   │
+    zlib@1.2.11        /global/common/sw/cray/cnl6/ivybridge/zlib/1.2.11/gcc/6.3.0/hmujgbu
 ```  
 The command with the `-p` flag allows us to see the path for the installation of all these packages. One of the cool things about Spack is that you never have to remember these paths. If you are interested in moving to the location and have enabled shell-support you can 'cd' into the directory quite easily.  
 
