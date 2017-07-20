@@ -47,4 +47,9 @@ Lots of packages have ``--enable-shared`` hardcoded into the package.py file. Th
   ``` spack install hdf5+mpi^ /asdf ```  
   Where ``/asdf`` is the hash for ``cray-mpich`` or some external dependency.  
 
-Before installing the production software with swowner, perhaps consider having your own instance (forked from the Spack repository) and then testing some builds. Once you think you have the packages sorted, create a PR for it to nersc-spack to have it merged into the main branch. Install the package for production.
+Before installing the production software with swowner, perhaps consider having your own instance (forked from the Spack repository) and then testing some builds. Once you think you have the packages sorted, create a PR for it to nersc-spack to have it merged into the main branch. Install the package for production.  
+
+### Submitting a Pull Request
+We will follow the git flow type of workflow [Git Flow](https://datasift.github.io/gitflow/IntroducingGitFlow.html).  
+To submit a pull request, create a new branch with username/packagename as the branch name. Then you will push to that branch and create a PR by hitting the create a pull request button.  Once that is done be sure to request a PR to the NERSC/spack repo and the nersc-spack main branch.
+
