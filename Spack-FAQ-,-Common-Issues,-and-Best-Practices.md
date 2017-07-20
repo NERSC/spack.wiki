@@ -5,7 +5,9 @@
 **Q.** I'm getting a ``attempted static link of dynamic object error`` for one of my builds.  
 **A.** We currently have the default for packages to disable shared libraries, however some packages will have this hardcoded into the package file. To fix this add a ``shared`` variant to the package like so:  
 ```python
-variant("libs", default="shared, static", multi=True, description="Enable shared libs")
+variant("libs", default="shared, static", 
+        values=("static", "shared"), 
+        multi=True, description="Enable shared libs")
 ```  
 
 and don't forget to also add the appropriate configure or cmake arguments:  
