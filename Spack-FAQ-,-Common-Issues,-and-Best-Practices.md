@@ -30,6 +30,7 @@ Lots of packages have ``--enable-shared`` hardcoded into the package.py file. Th
 [Errno 2] No such file or directory when doing spack env [package_spec]
 
 # Best Practices
+- Determine whether your build will be a dynamic build or static build. Once you determine that you can manipulate spack to default to ldflags=-static and to have shared libraries turned off. 
 
 - Document your spec and steps taken for installation. These could include some changes to configuration files. 
   Save the spec in the software owner file so that future users can simply copy and paste.  
