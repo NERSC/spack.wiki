@@ -27,6 +27,8 @@ def configure_args(self):
 # Common Issues 
 Lots of packages have ``--enable-shared`` hardcoded into the package.py file. This will probably cause some headaches and slow downs. Unfortunately, it is up to us to provide the variant to the package. It is a massive short term loss but a long term gain. 
 
+[Errno 2] No such file or directory when doing spack env [package_spec]
+
 # Best Practices
 
 - Document your spec and steps taken for installation. These could include some changes to configuration files. 
