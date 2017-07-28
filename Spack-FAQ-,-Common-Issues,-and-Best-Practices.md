@@ -83,3 +83,22 @@ Before installing the production software with swowner, perhaps consider having 
 We will follow the git flow type of workflow [Git Flow](https://datasift.github.io/gitflow/IntroducingGitFlow.html).  
 To submit a pull request, create a new branch with username/packagename as the branch name. Then you will push to that branch and create a PR by hitting the create a pull request button.  Once that is done be sure to request a PR to the NERSC/spack repo and the nersc-spack main branch.
 
+### CRAYPE_LINK_TYPE (EXPERIMENTAL)
+You can set the CRAYPE_LINK_TYPE variable in packages.yaml. At the moment the defaults are:
+```yaml
+packages:
+    all:
+        variants: ~shared
+        craype_link_type: "static"
+```   
+You can use dynamic typing on a per package basis so if your package is troublesome and needs shared linking then you can add this:  
+
+```yaml
+packages:
+    cmake:
+       variants: +shared
+       craype_link_type: "shared"
+```    
+
+And then you can specify using the hash of that installed package.
+
