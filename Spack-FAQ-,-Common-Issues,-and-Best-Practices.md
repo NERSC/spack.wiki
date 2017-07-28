@@ -5,9 +5,7 @@
 **Q.** I'm getting a ``attempted static link of dynamic object error`` for one of my builds.  
 **A.** We currently have the default for packages to disable shared libraries, however some packages will have this hardcoded into the package file. To fix this add a ``shared`` variant to the package like so:  
 ```python
-variant("libs", default="shared, static", 
-        values=("static", "shared"), 
-        multi=True, description="Enable shared libs")
+variant("shared", default=True, description="Enable shared libs")
 ```  
 
 and don't forget to also add the appropriate configure or cmake arguments:  
@@ -28,6 +26,32 @@ def configure_args(self):
 Lots of packages have ``--enable-shared`` hardcoded into the package.py file. This will probably cause some headaches and slow downs. Unfortunately, it is up to us to provide the variant to the package. It is a massive short term loss but a long term gain. 
 
 [Errno 2] No such file or directory when doing spack env [package_spec]
+
+C compiler cannot make executable when using intel compiler on Edison. The work around is to edit the package file for what you're trying to install and add a ``--host=x86_64`` in the configure argument (wrapper or list). Example:  
+```python
+class Foo(AutotoolsPackage):
+# Meta data/ variants/ dependencies/ and patches all appear here
+#  ...
+    def configure_args(self):
+        if "%intel" in self.spec:
+            return ["--host=x86_64"]
+        # return other args
+```  
+
+or if it's a Package class:
+```python
+class Foo(Package):
+# METADATA ...
+   def install(self, spec, prefix):
+        config_args = []
+        # add config_args depending on what spec is chosen...
+        if "%intel" in spec:
+            config_args.append("--host=x86_64") 
+        configure(*config_args)
+```  
+
+Something along those lines though your package may be different.
+
 
 # Best Practices
 - Determine whether your build will be a dynamic build or static build. Once you determine that you can manipulate spack to default to ldflags=-static and to have shared libraries turned off. 
