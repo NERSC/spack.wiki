@@ -5,29 +5,28 @@
 **Q.** I'm getting a ``attempted static link of dynamic object error`` for one of my builds.  
 **A.** We currently have the default for packages to disable shared libraries, however some packages will have this hardcoded into the package file. To fix this add a ``shared`` variant to the package like so:  
 ```python
-variant("shared", default=True, description="Enable shared libs")
+variant("shared", default=True, description="Build shared library")
 ```  
 
-and don't forget to also add the appropriate configure or cmake arguments:  
+and don't forget to also add the appropriate configure or cmake arguments:
+  
 ```python
 def configure_args(self):
-   if "libs=shared" in self.spec:
+   if "+shared" in self.spec:
        return ["--enable-shared"]
-   elif "libs=static" in self.spec:
+   else:
        return ["--disable-shared"]
 ```
 
 **Q.** My build failed, is there a log that I can check?  
-**A.** Spack provides logs for failed builds in the stage directory. You can easily access this using ``spack cd [package_spec]``. The two logs are called spack-build.out and spack-build.env which will store the build output and the build environment. Additionally, logs for successful build are kept in the ``.spack`` hidden folder located in the install path.  
-
-
+**A.** Spack provides logs for failed builds in the stage directory. You can easily access this using ``spack cd [package_spec]``. The two logs are called `spack-build.out` and `spack-build.env` which will store the build output and the build environment. Additionally, logs for successful build are kept in the ``.spack`` hidden folder located in the install path.  
 
 # Common Issues 
 Lots of packages have ``--enable-shared`` hardcoded into the package.py file. This will probably cause some headaches and slow downs. Unfortunately, it is up to us to provide the variant to the package. It is a massive short term loss but a long term gain. 
 
-[Errno 2] No such file or directory when doing spack env [package_spec]
+`C compiler cannot make executable` error will occur if you're using the `Intel` compiler and are cross-compiling for a different architecture. The work around is to edit the package file for what you're trying to install and add a ``--host=x86_64`` in the configure argument. 
 
-C compiler cannot make executable when using intel compiler on Edison. The work around is to edit the package file for what you're trying to install and add a ``--host=x86_64`` in the configure argument (wrapper or list). Example:  
+Example:  
 ```python
 class Foo(AutotoolsPackage):
 # Meta data/ variants/ dependencies/ and patches all appear here
@@ -52,9 +51,12 @@ class Foo(Package):
 
 Something along those lines though your package may be different.
 
-
 # Best Practices
-- Determine whether your build will be a dynamic build or static build. Once you determine that you can manipulate spack to default to ldflags=-static and to have shared libraries turned off. 
+- Determine whether your build will be a dynamic build or static build. Once you determine that you can manipulate Spack to use either the cray compiler wrappers for any module target or if you want to build a basic package you can build for the `login nodes` aka `front end` nodes using this spec:
+
+   ``spack install abinit target=fe os=fe``
+
+   This will build a basic package without the cray compiler wrappers.
 
 - Document your spec and steps taken for installation. These could include some changes to configuration files. 
   Save the spec in the software owner file so that future users can simply copy and paste.  
@@ -77,7 +79,9 @@ Something along those lines though your package may be different.
   ``` spack install hdf5+mpi^ /asdf ```  
   Where ``/asdf`` is the hash for ``cray-mpich`` or some external dependency.  
 
-Before installing the production software with swowner, perhaps consider having your own instance (forked from the Spack repository) and then testing some builds. Once you think you have the packages sorted, create a PR for it to nersc-spack to have it merged into the main branch. Install the package for production.  
+Before installing the production software with swowner, perhaps consider having your own instance (forked from the Spack repository) and then testing some builds. Once you think you have the packages sorted, create a PR for it to nersc-spack to have it merged into the main branch. Install the package for production. 
+
+To re-emphasize: **NO DEVELOPMENT WORK ON SWOWNER INSTANCE OF SPACK** 
 
 ### Submitting a Pull Request
 We will follow the git flow type of workflow [Git Flow](https://datasift.github.io/gitflow/IntroducingGitFlow.html).  
@@ -100,5 +104,5 @@ packages:
        craype_link_type: "shared"
 ```    
 
-And then you can specify using the hash of that installed package.
+And then you can specify using the hash of that installed package. Eventually this should be turned into a spec into the command line. Unfortunately this will cause hash changes which means packages will be rebuilt using Spack.
 
