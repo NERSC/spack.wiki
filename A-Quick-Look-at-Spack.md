@@ -18,8 +18,8 @@ $ spack install mpileaks@1.1.2 %gcc@4.7.3 +debug
 # Add compiler flags using the conventional names
 $ spack install mpileaks@1.1.2 %gcc@4.7.3 cppflags="-O3 -floop-block"
 
-# Cross-compile for a different architecture with arch=
-$ spack install mpileaks@1.1.2 arch=bgqos_0
+# Cross-compile for a different architecture with target=
+$ spack install mpileaks@1.1.2 target=mic_knl
 ```
 
 # How to get Spack?
@@ -47,17 +47,22 @@ Users can also specify any variants:
 # Turn off shared libraries
 spack install libelf~shared
 ```
+Some packages can also have multi-valued variants:
+```bash
+# Enable dataspaces staging transports for adios
+spack install adios staging=dataspaces
+```
 
 ## Spec Cheatsheet  
 
 | Parameter | Spec Symbol | What it does |
 | ----------|-------------|--------------|
-| package   | python       | Name of the package you want to install |
-| compiler  |      %       | Specify the compiler | 
-| variant   |    +/~       | Turn on feature/ Turn off feature |
-| dependency | ^           | Used to manipulate dependency spec |
-| architecture | arch=/target=/os= | Specify the architecture (autodetected for you) |
-|compiler flags | ldflags=/cppflags=/cxxflags= ... | Specify any compiler flags |
+| package   | `python`       | Name of the package you want to install |
+| compiler  |      `%`       | Specify the compiler | 
+| variant   |    `+/~`       | Turn on feature/ Turn off feature |
+| dependency | `^`           | Used to manipulate dependency spec |
+| architecture | `arch= target= os=` | Specify the architecture (autodetected for you) |
+|compiler flags | `ldflags= cppflags= cxxflags=` | Specify any compiler flags |
 
 
 
