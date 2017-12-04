@@ -28,7 +28,7 @@ If you don't have `git` installed make sure to install it on your system. Then y
 1. Fork the LLNL repo of Spack
  `git clone https://github.com/LLNL/spack.git`
 2. Fork the NERSC repo of Spack
- `git clone https://github.com/NERSC/spack/tree/develop`
+`https://github.com/NERSC/spack.git`
 
 The difference between the two is that the NERSC repo has NERSC specific features while the LLNL repo will be a bit more up to date.
 
@@ -63,9 +63,6 @@ spack install adios staging=dataspaces
 | dependency | `^`           | Used to manipulate dependency spec |
 | architecture | `arch= target= os=` | Specify the architecture (autodetected for you) |
 |compiler flags | `ldflags= cppflags= cxxflags=` | Specify any compiler flags |
-
-
-
 
 
 ## That's Pretty Much It!
