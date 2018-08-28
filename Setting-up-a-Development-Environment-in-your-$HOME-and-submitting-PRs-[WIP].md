@@ -1,3 +1,23 @@
+**TL;DR**
+```shell
+git clone https://github.com/NERSC/spack.git
+
+export SPACK_ROOT=/path/to/spack
+export PATH="$SPACK_ROOT:$PATH"
+
+cd $SPACK_ROOT/etc/spack/
+touch packages.yaml
+copy-paste contents of packages.yaml given below
+
+git checkout -b user/package
+spack install package
+spack edit [package]
+git add /path/to/package
+git commit -m "Update package"
+git push origin [branch-name]
+```
+
+
 ## Git Clone
 This first thing you want to do for setting up an environment in your home:
 
@@ -33,6 +53,8 @@ command line: Optionally specified by the user on the command line. These settin
 command line: Optionally specified by the user on the command line. These settings take the highest precedence. If multiple scopes are listed on the command line, they are ordered from lowest to highest precedence. 
 
 5. **command line**: Optionally specified by the user on the command line. These settings take the highest precedence. If multiple scopes are listed on the command line, they are ordered from lowest to highest precedence.  
+
+Note that there are also platform specific configuration files. These are located in `~/.spack/cray/`.
 
 ### NERSC external defaults
 As of Aug 28th, this is the current defaults set for packages.yaml 
@@ -138,4 +160,19 @@ packages:
         variants: +shared
 ``` 
 
-This should live in your `${spack_prefix}/etc/spack/` directory. By having it here, we setup site-wide defaults. If you want to use your own custom setup using the command line.
+This should live in your `${spack_prefix}/etc/spack/` directory. By having it here, we setup site-wide defaults. 
+
+
+## Compiler configuration 
+When you first run a `spack install` command, spack will go and find compilers for you. The compiler meta-data is then placed in `~/.spack/cray/`. These are platform specific configuration files. If you want to modify some compiler information, you can go to this location or use `spack config edit compilers`. 
+
+## Finding your package
+Now that you have your externals setup, you can look at whether your package is available. Run `spack list [package-name]` to see if a package recipe is already available. Most likely it will be (Spack has over 2k packages and growing). If it isn't then you will have to `spack create [URL]` and start editing. If it is, then go on to the next step. 
+
+## Installing package
+`spack install [package_name]` will go on and install the package for you. Default location is `$spack_root/opt/`, this can be changed in the `config.yaml` configuration file. This can be placed in `~/.spack/`.  
+
+## Commit and submit PR
+First create a new branch with `git checkout -b [branch-name]`. By now your package should be installing. Go ahead and `git add` and `git commit` the package. Then when you are on github, submit the PR. Someone will review it (probably Mario Melara) and then merge the PR. 
+
+### And you're done!
