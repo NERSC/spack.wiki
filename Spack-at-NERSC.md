@@ -1,4 +1,4 @@
-## Introduction
+# Introduction
 NERSC consultants will have access to a pseudo-user by the name of `swowner`. The purpose of `swowner` is to install packages under `/global/common/sw/` or other areas where software is installed under admin permissions. This guide will highlight some of the features available in Spack and also run you through an example workflow. The goal of this guide is to help consultants develop some kind of workflow as well as become a reference guide to users.
 
 # Installing with Spack
@@ -7,7 +7,7 @@ Hopefully your package is popular enough to already have a `package.py` already 
 ```bash
 $ spack list
 ```
-Spack has about > 1400 packages available (as of 6/12). Let's assume that you are lucky and your package is available, we'll go through the basics of package writing in a different section but just be aware that package file writing can get pretty complicated if your package's install is complicated. Like all things software, you're better off avoiding package file development and let someone else do it but sometimes you'll be that someone else.
+Spack has about > 2000 packages available (as of 9/10/2018). Let's assume that you are lucky and your package is available, we'll go through the basics of package writing in a different section but just be aware that package file writing can get pretty complicated if your package's install is complicated. Like all things software, you're better off avoiding package file development and let someone else do it but sometimes you'll be that someone else.
 
 ## Specifying compilers on command line
 You won't have to detect compilers present on either Cori or Edison since a `compilers.yaml` is already generated on `swowner`. In order to use a specific compiler *AND* programming environment, it is enough just to:
@@ -16,30 +16,113 @@ You won't have to detect compilers present on either Cori or Edison since a `com
 $ spack install [package]%[compiler]
 ```
 
-This will swap PrgEnv modules to the correct environment as specified in your `spec`.  
+This will swap PrgEnv modules to the correct environment as specified in your `spec`.
+
+## Configuration files 
+We have a couple of site-wide defaults available in the `swowner` instance of Spack, they are `packages.yaml` and `config.yaml`. The `packages.yaml` configuration file is there to help link with some of the Cray packages that are present on the systems. Here is how `packages.yaml` and `config.yaml` would look like: 
+
+```yaml
+packages:
+    all:
+        compiler: [intel@18.0.1.163, gcc@7.1.0, cce@8.6.2]
+        variants: ~shared
+        craype_link_type: "static"
+        providers:
+            mpi: [mpich, openmpi]
+            mkl: [intel-mkl]
+            blas: [intel-mkl, cray-libsci]
+            scalapack: [intel-mkl, cray-libsci]
+            pkgconfig: [pkg-config]
+    pkg-config:
+        buildable: false
+        paths:
+            pkg-config@0.28: /usr
+    cmake:
+        buildable: false
+        paths:
+            cmake@3.5.2: /usr
+    mpich:
+        buildable: false
+        modules:
+            mpich@7.6.2%gcc: cray-mpich
+            mpich@7.6.2%intel: cray-mpich
+            mpich@7.6.2%cce: cray-mpich
+    intel-mkl:
+        buildable: false
+        paths:
+            intel-mkl@2018.1.163%intel: /opt/intel
+            intel-mkl@2018.1.163%gcc: /opt/intel
+            intel-mkl@2018.1.163%cce: /opt/intel
+    fftw:
+        buildable: false
+        modules:
+            fftw@3.3.6.2%gcc+openmp: cray-fftw
+            fftw@3.3.6.2%intel+openmp: cray-fftw
+            fftw@3.3.6.2%cce+openmp: cray-fftw
+
+```
+
+```yaml
+config:
+  # This is the path to the root of the Spack install tree.
+  # You can use $spack here to refer to the root of the spack instance.
+  # install_tree: /global/common/sw   # Change to the desired installation
+
+  # Locations where templates should be found
+  template_dirs:
+    - $spack/templates
+
+  # This is the scheme that will be the default for NERSC.
+  install_path_scheme: "${PLATFORM}/${OS}/${TARGET}/${PACKAGE}/${VERSION}/${COMPILERNAME}/${COMPILERVERSION}/${HASH:7}"  # NoQA: E501
+
+  # Locations where different types of modules should be installed.
+  module_roots:
+    tcl:    $spack/share/spack/modules
+    lmod:   $spack/share/spack/lmod
+    dotkit: $spack/share/spack/dotkit
+```
+
+### Note: 
+There are slight differences between our fork and the upstream fork. If you noticed, we have global variants enabled and we also have an additional entry called `craype_link_type`. Because we (NERSC), statically link our packages we need to make sure that we are not linking in dynamic libraries which can cause errors. We also make sure to make the cray compiler wrappers are using static linking.
 
 ## Installing Your Package (A workflow example)
-Let's assume that Alyssa P. Hacker is trying to install `gromacs` for each of the programming environments. She will first login as swowner
+If you are interested in installing a package, the first thing you need to do is to usgrsu as the swowner pseudo-user.
   
-``$aphacker: usgrsu swowner``  
+```bash
+$: usgrsu swowner
+```  
 
-She should enable shell-support from Spack by using the setup-env.sh script provided within the shared directory of Spack.
+If you want to use spack's shell commands you will want to activate the `setup-env.sh` script. This will activate some of spack's shell functionality (e.g `spack cd`, `spack load` etc). 
 
-``$swowner: . spack_root/share/spack/setup-env.sh``  
+### WARNING: There is a bug that will cause your session to hang and enter an infinite loop if you put the following line in your ~/.bashrc.ext. So it is best that you avoid having that line in your `bashrc`.
 
-This will enable shell support from Spack that allows for shell commands through the Spack wrapper. 
+```bash
+$swowner: . spack_root/share/spack/setup-env.sh
+```  
 
-She is now logged in as the swowner account and invoke the Spack command to install `gromacs`.  
+To install a package you want to invoke the following command: 
 
-``$swowner: spack install gromacs target=ivybridge``  
+```bash
+$swowner: spack install [package_name]
+```  
  
-Alyssa could have specified the compiler, but Spack is able to choose some defaults. Spack's default compiler of choice is the GNU compilers but this can be changed under the `packages.yaml` configuration file (More on this later).  
+For a more concrete example, let's try to install gromacs:
 
-Once this command is generated Spack will then download and install each package that your package depends on. In other words, Spack will install all the dependencies of gromacs as well as the dependencies of those dependencies. 
+```bash
+$swowner: spack install gromacs
+``` 
 
-Spack will notify once the package has been installed. You can check this by running the command:
+Spack has a spec syntax that allows you to have full control of the combinatorial space of a package. You can specify the compiler, package version, variants, and architecture. For more information check the [Spack Docs](https://spack.readthedocs.io/en/latest/basic_usage.html#specs-dependencies)
 
-``$swowner: spack find -p``  
+Once the command is executed, Spack will go on and install the entire software stack for that package. This includes dependencies of the package as well as dependencies of those dependencies. 
+
+The installation will then complete, and you will have your package installed under `/global/common/sw`. This is the root installation path. The full installation path will be deeper than this. You may now start to worry that the path will be difficult to remember but there a commands to make it easier for you to find the location of a particular package. 
+
+To find where **all** packages are installed, you want to use the following command:
+
+```bash
+$swowner: spack find -p
+```  
 
 which will produce this output:  
 ```bash  
@@ -54,151 +137,51 @@ which will produce this output:
     pkg-config@0.29.2  /global/common/sw/cray/cnl6/ivybridge/pkg-config/0.29.2/gcc/6.3.0/4mgeofl                   │
     zlib@1.2.11        /global/common/sw/cray/cnl6/ivybridge/zlib/1.2.11/gcc/6.3.0/hmujgbu
 ```  
-The command with the `-p` flag allows us to see the path for the installation of all these packages. One of the cool things about Spack is that you never have to remember these paths. If you are interested in moving to the location and have enabled shell-support you can 'cd' into the directory quite easily.  
+
+The command with the `-p` flag allows us to see the path for the installation of all these packages. You can 
+locate where a **single** package is installed by providing a spec, like so: 
+
+```bash
+$swowner: spack find -p openssl
+```
+
+If you are interested in moving to the install location and have enabled shell-support you can 'cd' into the directory quite easily.  
 
 ``$swowner: spack cd -i gromacs`` 
 
 This will then cd you into the installed directory.  
 
-Like every good consultant, Alyssa is lazy and doesn't want to repeat commands over and over again. She instead creates a bash script to install for each of the programming environments:  
+## Specifying The Target
+Since we are going to be building for Edison and Cray systems, it is very important to build against the right architecture. Cray has compiler wrappers that take care of all the architecture optimizations. To use the right compiler wrapper you will want to specify the target `spec`. Here is an example: 
 
 ```bash
-#!/bin/sh
-compilers=(
-    %gcc
-    %intel
-    %pgi
-)
-
-for compiler in "$(compilers[@]}"
-do
-    spack install gromacs $compiler
-done
-```  
-
-She then takes a sip of her coffee, answers e-mails/tickets and then waits for the install to complete. 
-
-## Installing on Cori
-
-Louis Reasoner wants to start installing on Cori. He has seen what Alyssa has done on Edison and wonders if anything is different for Cori. Alyssa assures Louis that the only difference is specifying the target on the command line, which can be done like this:
-
-``spack install abinit target=haswell``
-
-Spack will then install abinit into the directory using Cori's directory tree of `platform/os/target`. So packages installed with `target=haswell` are installed in `cray/cnl6/haswell/...`
-
-"But what about for the KNL nodes? What do I do then?", asks Louis Reasoner. "It's simple!" replies Alyssa, "just enter this":
-
-``spack install abinit target=mic_knl``
-
-And abinit will be compiled for the KNL nodes. Behind the scenes, Spack will swap the appropriate module which will then add the appropriate flags to the cray compiler wrappers.
-
-Sometimes Louis Reasoner will have a package fail because of some cross-compilation issue. If the package uses the `Autotools` build system then he should add `--host=x86_64` as a configure argument. To do this, he can simply use the command:
-
-``spack edit [package]``
-
-and will add the following to the `configure_args()` method:
-
-```python
-def configure_args(self):
-    args = []
-    # add options according to what is present in the spec
-    args.append("--host=x86_64")
-    return args
-```
-
-What this does is avoid configure tests that will fail when ran on a different architecture. Cross compilation support is a bit bare bones at the moment but look for improvements later down the Spack development pipeline.
-  
-## Building for Other Platforms
-At NERSC, software is maintained for all systems. Currently NERSC maintains software on Cori (Cray-XC40), Edison (Cray-XC30), Genepool (debian6 -> sles12), PDSF (sles11). Systems at NERSC have a shared home directory which means that only one instance of Spack needs to exist. However, since Spack is smart enough to avoid interfering with other builds, consultants can feel free to have their own install of Spack available on their home directory. To build for a specific platform just ssh into that platform and begin using Spack. 
-
-## Spack software installation directories for NERSC platforms:
-                                      
-| Installation Directory | System*  |   
-| ---------------------- | -------- |  
-| /global/common/sw/cray/cnl5/ivybridge | Edison |
-| /global/common/sw/cray/cnl6/ivybridge | Edison (for CLE6) |
-| /global/common/sw/cray/cnl6/haswell   | Cori Haswell |
-| /global/common/sw/cray/cnl6/mic_knl   | Cori KNL |
-| /global/common/sw/linux/debian6/x86_64 | Genepool |
-| /global/common/sw/linux/scientific6/x86_64 | PDSF | 
-
-**Please put the modulefiles to ``/global/common/sw/<platform>/<os>/<target>/modulefiles``**
-We will add this module path on each system when we are ready, until then please make modulefiles also available on the ``/usr/common/software/modulefiles`` directory (as you would do currently).
-
-## How to Build Packages for Each System  
-### To compile on Edison (for CLE 5, the current CLE version):
-1)Use ``–host=x86_64`` as a **configure option** (so to skip compiler checks) to cross compile for Edison compute nodes. (for **intel compiler**)
-
-2)If the package does not provide the ``–host`` configure option, please compile on a compute node
- 
-### To compile for Edison CLE6 now: We can compile from a Cori login node before Edison CLE 6 upgrade
-```sh
-    module swap craype-haswell craype-ivybridge
-    spack install  <PackageName> target=ivybridge
-```
-
-### To compile for Cori Haswell:
-```sh
-    spack install <PackageName> # haswell is default target
-```
-
-### To compile for Cori KNL:
-```sh
-    spack install <PackageName> target=mic_knl
-```
-
-In addition need to use ``--host=x86_64`` option or compile on KNL nodes to work around the cross compilation issue (the same issue as on Edison. Currently to compile on KNL nodes, you need to do the following before compiling:
-
-```sh
-    module unload udreg dmapp
-    module use ~swowner/private-modules/modulefiles
-    module load udreg dmapp static_libs
-```
- 
- 
- 
-### To compile on PDSF and Genepool:
-```sh 
-    spack install <PackageName>
-```
-
-# Developing with Spack
-Sometimes you may need to add a package or fix a package that does not work because it is missing an argument or option that might need to be enabled for our system. We will show an example of how to develop using Spack.
-
-### Note:
-Please do not do your development work on the `swowner` Spack. It is meant for production and so development should be done in a personal fork. 
-
-## git clone 
-To begin development on a package make sure Spack is installed (aka cloned) into your home directory. Installation is as easy as: 
-
-```bash
-$ git clone https://github.com/NERSC/spack.git
-```  
-
-## Detecting Compilers on Your System
-Spack has the ability to automagically detect the compilers present on your system. It does this via modules on our Cray system and then points them to the Cray compiler wrappers so you don't have to worry about bypassing them. To find all the compilers present on your system run:  
-
-``$swowner: spack compiler find``  
-
-With no arguments and it will detect both the front-end and back-end compilers for you. To confirm this run:  
-
-``$swowner: spack compilers``  
-
-which will then produce this output:
-
-```bash
-==> Available compilers
--- cce cnl6-any -------------------------------------------------
-cce@8.6.2  cce@8.6.1  cce@8.6.0  cce@8.5.8  cce@8.5.7
-
--- gcc cnl6-any -------------------------------------------------
-gcc@7.1.0  gcc@6.3.0  gcc@6.2.0  gcc@6.1.0  gcc@5.3.0  gcc@5.2.0  gcc@4.9.3
-
--- gcc sles12-x86_64 --------------------------------------------
-gcc@4.8
-
--- intel cnl6-any -----------------------------------------------
-intel@2018  intel@18.0.0.128  intel@18.0.0.128  intel@17.0.3.191  intel@17.0.2.174  intel@17.0.1.132  intel@16.0.3.210
+$: spack install gromacs target=ivybridge
 ``` 
 
-Now that we have registered compilers to build with we can attempt to write|fix some packages.
+Spack defaults to the backend (compute node) architecture. So the defaults for Edison and Cori are `ivybridge` and `haswell`, respectively. Since they are defaults, you don't have to explicitly declare them on the CLI. 
+
+To compile for the `mic-knl`s you will want to explicitly tell Spack to compile for it: 
+
+```bash
+$: spack install gromacs target=mic_knl
+``` 
+
+Building for the frontend (login nodes) is a bit different. Since Spack defaults to compute nodes, you will want explicitly tell Spack to build for the frontend. At the moment, this is a bit clunky and requires that the user enter in both the operating system AND the target. An example is given below: 
+
+```bash
+$: spack install vim os=fe target=fe
+``` 
+Spack has reserved keywords for the frontend and backend (`fe` and `be`, respectively), so the user doesn't need to know specifics of the architecture. So the previous examples could also be written as: 
+
+```bash
+$: spack install gromacs target=be
+``` 
+
+# Creating the Modulefiles
+Once you have installed a package, you will want to create a modulefile. Modulefiles will be placed in `/global/homes/s/swowner/software/cori_modulefiles`. Here you can create a modulefile under version control without doing modifications to the production environment. To create a module you will run a script called `make_modulefile.sh`. An interactive prompt will run you through the modulefile creation. 
+
+*TODO: Run through an example of modulefile creation. 
+
+Once that modulefile is completed, you will want to test it out. To test out your newly created modulefile run `module use` on `/global/homes/s/swowner/software/cori_modulefiles/package`. This will add the package to your modules environment. You can test this by loading the module and attempting to run commands to see if there are any issues with the package or with permissions.  
+
+After testing the modulefile, you will want to add and commit the modulefile. Modules are version controlled using subversion. You will want to `svn add package/` and then `svn commit -m "Commit message"`. This will push your changes to production and you will see your modulefile present on the system. 
