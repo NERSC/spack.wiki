@@ -2,19 +2,26 @@
 ```shell
 git clone https://github.com/NERSC/spack.git
 
-export SPACK_ROOT=/path/to/spack
-export PATH="$SPACK_ROOT:$PATH"
+export SPACK_ROOT=$PWD/spack
+. spack/share/spack/setup-env.sh
 
 cd $SPACK_ROOT/etc/spack/
-touch packages.yaml
-copy-paste contents of packages.yaml given below
 
-git checkout -b user/package
-spack install package
-spack edit [package]
-git add /path/to/package
-git commit -m "Update package"
-git push origin [branch-name]
+if [[ x"$method" == "copy" ]]; then
+  grep -v craype_link_type ~swowner/spack/etc/spack/packages.yaml.backup >packages.yaml
+  # craype_link_type was removed from the schema in commit e697b385
+else
+  cat >packages.yaml <<EOF
+   (paste contents of packages.yaml here)
+  EOF
+fi
+
+git checkout -b user/[package-name]
+spack install [package-name]
+spack edit [package-name]
+git add $SPACK_ROOT/var/spack/repos/builtin/packages/[package-name]
+git commit -m "Update [package-name]"
+git push origin user/[package-name]
 ```
 
 
@@ -33,11 +40,12 @@ Once you have git cloned the repository you will want to add spack to your PATH.
 Note: Hopefully you're a bash user
 ```bash
 export SPACK_ROOT=/path/to/spack
-export PATH="$SPACK_ROOT:$PATH"
+source "$SPACK_ROOT/share/spack/setup-env.sh"
 ``` 
 
 ## Setting up a configuration
-Spack has a number of configuration files and it does seem a bit confusing. Here is the order of precedence that Spack has for it's config. 
+Spack has a number of configuration files and it does seem a bit confusing.
+Here is the order of precedence that Spack has for it's config. 
 
 **TL;DR**: command line > user > site > system > defaults
 
@@ -64,7 +72,7 @@ packages:
     all:
         compiler: [intel@18.0.1.163, gcc@7.1.0, cce@8.6.2]
         variants: ~shared
-        craype_link_type: "static"
+        # craype_link_type: "static"
         providers:
             mpi: [mpich, openmpi]
             mkl: [intel-mkl]
@@ -164,7 +172,8 @@ This should live in your `${spack_prefix}/etc/spack/` directory. By having it he
 
 
 ## Compiler configuration 
-When you first run a `spack install` command, spack will go and find compilers for you. The compiler meta-data is then placed in `~/.spack/cray/`. These are platform specific configuration files. If you want to modify some compiler information, you can go to this location or use `spack config edit compilers`. 
+When you first run a `spack install` command, spack will go and find compilers for you. The compiler meta-data is then placed in `~/.spack/cray/`. These are platform specific configuration files. If you want to modify some compiler information, you can go to this location or use `spack config edit compilers`.
+I had to remove 3 duplicates of the "cce@9.0.0" compiler by deleting the entire section.
 
 ## Finding your package
 Now that you have your externals setup, you can look at whether your package is available. Run `spack list [package-name]` to see if a package recipe is already available. Most likely it will be (Spack has over 2k packages and growing). If it isn't then you will have to `spack create [URL]` and start editing. If it is, then go on to the next step. 
