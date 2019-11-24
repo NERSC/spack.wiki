@@ -13,7 +13,7 @@ if [[ x"$method" == "copy" ]]; then
 else
   cat >packages.yaml <<EOF
    (paste contents of packages.yaml here)
-  EOF
+EOF
 fi
 
 git checkout -b user/[package-name]
